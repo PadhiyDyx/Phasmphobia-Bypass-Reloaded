@@ -1,4 +1,4 @@
-﻿# PhasBypass
+# PhasBypass
 
 A small Windows DLL that disables the mod-detection checks in **Phasmophobia**, so
 mod loaders and mods (MelonLoader, BepInEx/Doorstop) run without the game's
@@ -77,17 +77,24 @@ reference; everything else under `tooling/output/` is regenerated.
 
 ## Installing and using
 
-1. Copy `x64\Release\PhasBypass.dll` into the game folder
+**Install order matters: MelonLoader first, bypass second.** The MelonLoader
+installer replaces the game's proxy DLLs, including `winhttp.dll` — the file
+the bypass is deployed as. A bypass installed *before* MelonLoader is
+overwritten or removed by it, so always put the bypass in last (or re-copy it
+after any MelonLoader (re)installation).
+
+1. (Optional, first) Install MelonLoader v0.7.2 (IL2CPP) into the game folder
+   and put mod DLLs into `<game>\Mods`.
+2. Copy `x64\Release\PhasBypass.dll` into the game folder
    (`<Steam>\steamapps\common\Phasmophobia\`) as **`winhttp.dll`**, replacing
    the existing file (keep a backup of whatever was there, e.g. as
-   `winhttp.dll.orig`).
-2. Launch the game. The main menu should load normally.
-3. Verify in `bypass-log.txt` (written next to the game executable): it should
-   list the installed hooks and the filtered mod-artifact probes.
-4. Optional — mods: install MelonLoader v0.7.2 (IL2CPP) into the game folder and
-   put mod DLLs into `<game>\Mods`. The bypass and MelonLoader coexist:
-   MelonLoader loads through its doorstop `version.dll`, the bypass through
-   `winhttp.dll`.
+   `winhttp.dll.orig`). This must happen **after** the MelonLoader
+   installation.
+3. Launch the game. The main menu should load normally.
+4. Verify in `bypass-log.txt` (written next to the game executable): it should
+   list the installed hooks and the filtered mod-artifact probes. The bypass
+   and MelonLoader coexist: MelonLoader loads through its doorstop
+   `version.dll`, the bypass through `winhttp.dll`.
 
 **Uninstall:** remove (or restore) `winhttp.dll` in the game folder.
 
