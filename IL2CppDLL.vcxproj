@@ -59,12 +59,15 @@
   <ItemGroup>
     <None Include="packages.config" />
   </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="version.rc" />
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <!--<VCProjectVersion>16.0</VCProjectVersion>-->
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{EEF29602-BEA3-4D85-8C03-68D99E9E44FE}</ProjectGuid>
     <RootNamespace>Il2CppDLL</RootNamespace>
-    <ProjectName>PhasBypass</ProjectName>
+    <ProjectName>PhasBypass-Reloaded</ProjectName>
     <!--<WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>-->
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />

@@ -64,7 +64,12 @@ Build from the repository root:
 msbuild IL2CppDLL.vcxproj /p:Configuration=Release /p:Platform=x64
 ```
 
-Output: `x64\Release\PhasBypass.dll`.
+Output: `x64\Release\PhasBypass-Reloaded.dll`. Add `/p:OutDir=<folder>\` to place the
+result in a custom (e.g. fresh) folder instead.
+
+The DLL carries a version resource matching the targeted Phasmophobia build:
+file/product version **0.21.0.1**. Bump [`version.rc`](version.rc) when
+retargeting a new game build.
 
 ### Regenerating Il2Cpp metadata (after a game update)
 
@@ -85,7 +90,7 @@ after any MelonLoader (re)installation).
 
 1. (Optional, first) Install MelonLoader v0.7.2 (IL2CPP) into the game folder
    and put mod DLLs into `<game>\Mods`.
-2. Copy `x64\Release\PhasBypass.dll` into the game folder
+2. Copy `x64\Release\PhasBypass-Reloaded.dll` into the game folder
    (`<Steam>\steamapps\common\Phasmophobia\`) as **`winhttp.dll`**, replacing
    the existing file (keep a backup of whatever was there, e.g. as
    `winhttp.dll.orig`). This must happen **after** the MelonLoader
