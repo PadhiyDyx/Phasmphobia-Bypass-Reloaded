@@ -1,0 +1,14 @@
+# tooling/symbols.txt - seed families for tooling/convert.py
+#
+# One base function name per line; '#' starts a comment. Every overload of a
+# listed name (the base name and its _2, _3, ... suffixes) is always emitted
+# into appdata/il2cpp-generated.h, even before user code references it.
+#
+# These are the symbols the IL2CPP rewiring (tasks 2.3 / 3.2) needs; adding a
+# name here is the quick path, referencing it from user/ or framework/ code is
+# the automatic path.
+System_IO_File__Exists
+System_IO_Directory__Exists
+System_IO_Directory__GetFiles
+System_Environment__GetCommandLineArgs
+System_String__Compare
