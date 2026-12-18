@@ -133,6 +133,10 @@ Details that matter when reading the outputs:
 3. Run `python tooling\convert.py` to refresh `appdata/il2cpp-generated.h`
    and `appdata/il2cpp-generated-symbols.inc`.
 4. Rebuild the x64 DLL. Symbols that disappeared will fail to compile by
-   name; re-run the detection-surface rediscovery (see `openspec` change
-   `update-for-latest-game-version`, design decision D3) for any hook targets
-   that moved.
+   name; for any hook target that moved, re-run the detection-surface
+   rediscovery: re-locate each hooked class/method in the fresh
+   `tooling/output/dump.cs` (obfuscated names stay stable within a build
+   series; match by class nesting and method signature) and update its RVA in
+   `user/main.cpp` and the manual `DO_APP_FUNC` lines, then confirm at launch
+   via `bypass-log.txt` that the installed hooks fire and drop the ones that
+   never do.

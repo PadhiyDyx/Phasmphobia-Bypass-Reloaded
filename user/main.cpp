@@ -46,10 +46,16 @@ bool File_Exists_Hook(String* str, MethodInfo* method)
 	//printf("Searching for %s\n", skey.c_str());
 
 	char p[500];
+	static std::unordered_set<std::string> s_fileSeen;
+	const bool doFileLog = (skey.find("dll") != std::string::npos
+		|| skey.find("bypass-log") != std::string::npos
+		|| skey.find("MelonLoader") != std::string::npos
+		|| skey.find(NotMelonLoader) != std::string::npos)
+		&& s_fileSeen.insert(skey).second && s_fileSeen.size() <= 300;
 
 	sprintf_s(p, "Searching for file %s", skey.c_str());
 
-	LogWrite(p);
+	if (doFileLog) LogWrite(p);
 
 	// Task 3.3: the new build's mod detection also checks for the legacy
 	// PhasBypass artifact names (bypass-log.txt etc.) via File.Exists and
@@ -60,11 +66,11 @@ bool File_Exists_Hook(String* str, MethodInfo* method)
 		|| skey.find(NotMelonLoader) != std::string::npos
 		|| skey.find("bypass-log") != std::string::npos)
 	{
-		LogWrite(" blocked\n");
+		if (doFileLog) LogWrite(" blocked\n");
 		return false;
 	}
 
-	LogWrite("\n");
+	if (doFileLog) LogWrite("\n");
 	return System_IO_File__Exists(str, method);
 }
 
@@ -79,18 +85,23 @@ bool Directory_Exists_Hook(String* str, MethodInfo* method)
 	//printf("Searching for %s\n", skey.c_str());
 
 	char p[500];
+	static std::unordered_set<std::string> s_dirSeen;
+	const bool doDirLog = (skey.find("MelonLoader") != std::string::npos
+		|| skey.find(NotMelonLoader) != std::string::npos
+		|| skey.find("dll") != std::string::npos)
+		&& s_dirSeen.insert(skey).second && s_dirSeen.size() <= 300;
 
 	sprintf_s(p, "Searching for directory %s", skey.c_str());
 
-	LogWrite(p);
+	if (doDirLog) LogWrite(p);
 
 	if (skey.find("MelonLoader") != std::string::npos || skey.find(NotMelonLoader) != std::string::npos)
 	{
-		LogWrite(" blocked\n");
+		if (doDirLog) LogWrite(" blocked\n");
 		return false;
 	}
 
-	LogWrite("\n");
+	if (doDirLog) LogWrite("\n");
 	return System_IO_Directory__Exists(str, method);
 }
 
@@ -230,7 +241,8 @@ System_Threading_Tasks_Task_o* CloudEvents_SelfReport_Hook(System_String_o* dete
 // log the call, then forward to the original.
 void DetectionEntry_Hook(const MethodInfo* method)
 {
-	LogWrite("Detection entry called (forwarding)\n");
+	static int s_detLogs = 0;
+	if (s_detLogs++ < 3) LogWrite("Detection entry called (forwarding)\n");
 	_____________________5372(method);
 }
 
@@ -305,10 +317,15 @@ void* MonoBehaviour_StartCoroutine_Auto_Hook(void* self, void* coroutine, const 
 {
 	char nm[256];
 	nm[0] = 0;
-	if (coroutine && !TryReadCoroutineKlassName(coroutine, nm, 256))
-		strcpy_s(nm, "(name unreadable)");
-	LogWrite(std::string("StartCoroutine: klass=") + (nm[0] ? std::string(nm) : std::string("(no klass)"))
-		+ " obj=" + to_hex_string((uintptr_t)coroutine) + "\n");
+	static int s_scLogs = 0;
+	const bool doScLog = (s_scLogs++ < 30);
+	if (doScLog)
+	{
+		if (coroutine && !TryReadCoroutineKlassName(coroutine, nm, 256))
+			strcpy_s(nm, "(name unreadable)");
+		LogWrite(std::string("StartCoroutine: klass=") + (nm[0] ? std::string(nm) : std::string("(no klass)"))
+			+ " obj=" + to_hex_string((uintptr_t)coroutine) + "\n");
+	}
 	return UnityEngine_MonoBehaviour__StartCoroutine_Auto((UnityEngine_MonoBehaviour_o*)self, (System_Collections_IEnumerator_o*)coroutine, method);
 }
 
@@ -373,7 +390,7 @@ bool String_Contains_Hook(void* self, void* value, const MethodInfo* method)
 	if (self && TryReadUtf16String(self, a, 512)) { }
 	if (value && TryReadUtf16String(value, b, 512)) { }
 	static int s_containsLogs = 0;
-	if (s_containsLogs++ < 300) LogWrite(std::string("String.Contains(<") + SafeStr(a) + ">, <" + SafeStr(b) + ">\n");
+	if (s_containsLogs++ < 25) LogWrite(std::string("String.Contains(<") + SafeStr(a) + ">, <" + SafeStr(b) + ">\n");
 
 	return System_String__Contains((System_String_o*)self, (System_String_o*)value, method);
 }
@@ -401,7 +418,8 @@ bool Splash8520_Hook(void* self, const MethodInfo* method)
 
 void SplashSetFps_Hook(int32_t fps, const MethodInfo* method)
 {
-	LogWrite(std::string("SplashScreen Start: set_targetFrameRate(") + std::to_string(fps) + ")\n");
+	static int s_fpsLogs = 0;
+	if (s_fpsLogs++ < 5) LogWrite(std::string("SplashScreen Start: set_targetFrameRate(") + std::to_string(fps) + ")\n");
 	UnityEngine_Application__set_targetFrameRate(fps, method);
 }
 
@@ -434,10 +452,14 @@ void SelfReportMoveNext_Hook(____________________28_o self, const MethodInfo* me
 		: std::string("(null)");
 
 	char p[800];
-	sprintf_s(p, "SelfReport SM call (state=%d, reason=<%s>) caller=0x%X -> forwarding\n",
-		self.state, sreason.c_str(),
-		(unsigned)((intptr_t)_ReturnAddress() - (intptr_t)GetBaseAddress()));
-	LogWrite(p);
+	static std::unordered_set<std::string> s_smSeen;
+	if (s_smSeen.insert(sreason).second && s_smSeen.size() <= 200)
+	{
+		sprintf_s(p, "SelfReport SM call (state=%d, reason=<%s>) caller=0x%X -> forwarding\n",
+			self.state, sreason.c_str(),
+			(unsigned)((intptr_t)_ReturnAddress() - (intptr_t)GetBaseAddress()));
+		LogWrite(p);
+	}
 
 	// SelfReport is stubbed to a completed Task, so any continuation here is
 	// the success path: it completes the outer task / sets the detection flag
@@ -454,18 +476,20 @@ void SelfReportMoveNext_Hook(____________________28_o self, const MethodInfo* me
 	// object head) so a pending await can be identified from the log.
 	intptr_t u1 = *(intptr_t*)((const char*)&self + 0x28);
 	char q[900];
+	static int s_postLogs = 0;
+	const bool doPostLog = (s_postLogs++ < 3);
 	if (u1 != 0)
 	{
 		sprintf_s(q, "post: state=%d u1=%016llX |", self.state, (long long)u1);
 		const int* w = (const int*)u1;
 		for (int i = 0; i < 10; ++i) { char t[32]; sprintf_s(t, " %08X", (unsigned)w[i]); strcat_s(q, t); }
 		strcat_s(q, "\n");
-		LogWrite(q);
+		if (doPostLog) LogWrite(q);
 	}
 	else
 	{
 		sprintf_s(q, "post: state=%d u1=0 (await not registered or already consumed)\n", self.state);
-		LogWrite(q);
+		if (doPostLog) LogWrite(q);
 	}
 }
 
