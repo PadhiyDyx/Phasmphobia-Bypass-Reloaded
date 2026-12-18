@@ -3,8 +3,8 @@
 // Version resource: the DLL's file/product version tracks the Phasmophobia
 // build it targets. Bump these values when targeting a new game build.
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 0,21,0,1
-PRODUCTVERSION 0,21,0,1
+FILEVERSION 0,21,1,0
+PRODUCTVERSION 0,21,1,0
 FILEFLAGSMASK 0x3F
 FILEFLAGS 0
 FILEOS VOS_NT_WINDOWS32
@@ -17,11 +17,11 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "PhasBypass"
             VALUE "FileDescription", "PhasBypass - Phasmophobia anti-mod bypass"
-            VALUE "FileVersion", "0.21.0.1"
+            VALUE "FileVersion", "0.21.1.0"
             VALUE "InternalName", "PhasBypass-Reloaded"
             VALUE "OriginalFilename", "PhasBypass-Reloaded.dll"
             VALUE "ProductName", "PhasBypass"
-            VALUE "ProductVersion", "0.21.0.1"
+            VALUE "ProductVersion", "0.21.1.0"
         END
     END
     BLOCK "VarFileInfo"

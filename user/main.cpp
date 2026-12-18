@@ -309,7 +309,7 @@ void* MonoBehaviour_StartCoroutine_Auto_Hook(void* self, void* coroutine, const 
 		strcpy_s(nm, "(name unreadable)");
 	LogWrite(std::string("StartCoroutine: klass=") + (nm[0] ? std::string(nm) : std::string("(no klass)"))
 		+ " obj=" + to_hex_string((uintptr_t)coroutine) + "\n");
-	return UnityEngine_MonoBehaviour__StartCoroutine_Auto(self, coroutine, method);
+	return UnityEngine_MonoBehaviour__StartCoroutine_Auto((UnityEngine_MonoBehaviour_o*)self, (System_Collections_IEnumerator_o*)coroutine, method);
 }
 
 
@@ -325,9 +325,9 @@ void SignInSplashScreen_Cor3_MoveNext_Hook(void* self, const MethodInfo* method)
 	SignInSplashScreen_Cor3_MoveNext(self, method);
 }
 
-// v7: SplashScreen.Start branch probe. The Start body at 0xAF5822-0xAF5842
+// v7: SplashScreen.Start branch probe. The Start body at 0xB330BD-0xB330CE
 // picks between the splash-coroutine path and an alternate path based on
-// a byte flag behind two static slots (0x69BA320 -> +0xb8 -> byte0). Log
+// a byte flag behind two static slots (0x690A580 -> +0xb8 -> byte0). Log
 // the flag and every subsequent step so the taken branch is unambiguous.
 static bool TryReadU64Chain(intptr_t slotVa, void** lvl1, void** lvl2, unsigned char* byte0)
 {
@@ -375,15 +375,15 @@ bool String_Contains_Hook(void* self, void* value, const MethodInfo* method)
 	static int s_containsLogs = 0;
 	if (s_containsLogs++ < 300) LogWrite(std::string("String.Contains(<") + SafeStr(a) + ">, <" + SafeStr(b) + ">\n");
 
-	return System_String__Contains(self, value, method);
+	return System_String__Contains((System_String_o*)self, (System_String_o*)value, method);
 }
 
 void SplashScreen_Start_Hook(void* self, const MethodInfo* method)
 {
 	void* l1 = 0; void* l2 = 0; unsigned char fb = 0xFF;
-	TryReadU64Chain((intptr_t)GetBaseAddress() + 0x69BA320, &l1, &l2, &fb);
+	TryReadU64Chain((intptr_t)GetBaseAddress() + 0x690A580, &l1, &l2, &fb);
 	void* l1b = 0; void* l2b = 0; unsigned char fb2 = 0xFF;
-	TryReadU64Chain((intptr_t)GetBaseAddress() + 0x69BF320, &l1b, &l2b, &fb2);
+	TryReadU64Chain((intptr_t)GetBaseAddress() + 0x690A580, &l1b, &l2b, &fb2);
 	char p[400];
 	sprintf_s(p, "SplashScreen.Start entry: mgr=%p stateObj=%p flag=%d | mgr2=%p stateObj2=%p flag2=%d\n",
 		l1, l2, fb, l1b, l2b, fb2);
@@ -757,12 +757,12 @@ void Run()
 	DetourAttach(&(PVOID&)System_String__Contains, String_Contains_Hook);
 
 	// v8: force the splash-coroutine path in SplashScreen.Start. The branch at
-	// 0xAF5830 (cmp byte [rax],0 / jne 0xAF5A01) sends Start down an alternate
+	// 0xB330CB (cmp byte [rax],0 / jne 0xB331A7) sends Start down an alternate
 	// path when the manager state byte is nonzero; that path never starts the
 	// splash coroutine and the game sits on a black screen. NOP the jne so the
-	// coroutine block at 0xAF583B always runs.
+	// coroutine block at 0xB330D4 always runs.
 	{
-		unsigned char* br = (unsigned char*)(GetBaseAddress() + 0xAF5833);
+		unsigned char* br = (unsigned char*)(GetBaseAddress() + 0xB330CE);
 		unsigned char orig[8];
 		memcpy(orig, br, 6);
 		DWORD prot = 0;
@@ -770,7 +770,7 @@ void Run()
 		memset(br, 0x90, 6);
 		VirtualProtect(br, 6, prot, &prot);
 		char p[200];
-		sprintf_s(p, "Patch: Start branch jne @0xAF5833 orig=%02X %02X %02X %02X %02X %02X -> NOP\n",
+		sprintf_s(p, "Patch: Start branch jne @0xB330CE orig=%02X %02X %02X %02X %02X %02X -> NOP\n",
 			orig[0], orig[1], orig[2], orig[3], orig[4], orig[5]);
 		LogWrite(p);
 	}
